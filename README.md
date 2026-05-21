@@ -8,7 +8,7 @@ Este proyecto es una prueba técnica que implementa una arquitectura web multi-t
 - **Base de Datos:** PostgreSQL (Alojada en la nube con Neon.tech)
 - **Seguridad:** JSON Web Tokens (JWT) y Hashing de contraseñas con Bcrypt
 
----
+
 
 ## Estructura del Proyecto
 
@@ -73,7 +73,7 @@ El diseño utiliza un enfoque de **Base de datos compartida, Esquema compartido*
 * **`users`**: Usuarios vinculados obligatoriamente a un `tenant_id`.
 * **`incidents`**: Registros del formulario vinculados forzosamente al `user_id` creador y a su respectivo `tenant_id`.
 
----
+
 
 ## Garantía de Aislamiento Multi-Tenant
 
@@ -82,3 +82,9 @@ Para asegurar que los datos entre organizaciones queden estrictamente aislados y
 1.  **Emisión de Token:** Durante el Login, se genera un JWT firmado criptográficamente que encapsula el `tenant_id` y el `user_id`.
 2.  **Middleware de Intercepción:** Todas las peticiones protegidas pasan por un middleware que verifica la firma del token y extrae de forma segura el `tenant_id`, inyectándolo en el ciclo de vida de la petición.
 3.  **Inyección Lógica Segura:** La API ignora cualquier identificador de tenant enviado por el cliente. Todas las consultas a la base de datos (lecturas y escrituras) inyectan automáticamente el `tenant_id` validado del token en las cláusulas `WHERE` o en los valores de inserción.
+
+## Endpoints Implementados (API REST)
+* **`POST /api/auth/register`** -> Registra un nuevo usuario asignándolo a un Tenant específico.
+* **`POST /api/auth/login`** -> Autentica al usuario y devuelve el JWT.
+* **`POST /api/incidents`** -> *(Ruta protegida)* Recibe y guarda los datos del formulario vinculados al Tenant del usuario.
+* **`GET /api/incidents`** -> *(Ruta protegida)* Recupera el historial de incidentes aislados por el Tenant actual.
